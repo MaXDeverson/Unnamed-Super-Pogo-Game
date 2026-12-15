@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// What the player asks of the pogo stick: the lean from the joystick and the Force button. The keyboard works as well
-/// (WASD or the arrows, Space for Force), handy in the editor.
+/// What the player asks of the pogo stick: the lean from the joystick and the Force button. The keyboard leans it
+/// as well (WASD or the arrows), handy in the editor; the key of Force is set on the button itself.
 /// </summary>
 public class PogoInput : MonoBehaviour
 {
@@ -23,17 +23,7 @@ public class PogoInput : MonoBehaviour
         }
     }
 
-    public bool IsForceHeld
-    {
-        get
-        {
-            if (_forceButton != null && _forceButton.IsHeld)
-                return true;
-
-            Keyboard keyboard = Keyboard.current;
-            return keyboard != null && keyboard.spaceKey.isPressed;
-        }
-    }
+    public bool IsForceHeld => _forceButton != null && _forceButton.IsHeld;
 
     private static Vector2 ReadKeyboardLean()
     {
