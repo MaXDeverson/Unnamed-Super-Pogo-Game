@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Everything that tunes the pogo stick: how far it leans, how it turns and how it bounces.
+/// Everything that tunes the pogo stick: how far it leans, how it turns, bounces and steers in the air.
 /// </summary>
 /// <remarks>
 /// Bounce strength is set as a height in metres, reached with the stick upright; the speed that gives it follows from
@@ -41,6 +41,19 @@ public class PogoConfig : ScriptableObject
              "nothing from Force and fades out as usual.")]
     [SerializeField, Min(0.1f)] private float _maxForceHeight = 6f;
 
+    [Header("Loose")]
+    [Tooltip("A fall from higher than this loses the game, metres. What counts is the speed of the fall at the landing.")]
+    [SerializeField, Min(0.1f)] private float _deadlyFallHeight = 30f;
+
+    [Header("Air")]
+    [Tooltip("How hard the lean pushes the stick along the ground while it flies, m/s2 at the full lean. 0: the jump " +
+             "cannot be changed in the air.")]
+    [SerializeField, Min(0f)] private float _airAcceleration = 4f;
+
+    [Tooltip("The speed along the ground the push can build up, m/s. A jump that is already faster can be turned and " +
+             "slowed down in the air, but not sped up.")]
+    [SerializeField, Min(0f)] private float _maxAirSpeed = 3f;
+
     [Header("Spring")]
     [Tooltip("How deep the stick slides into itself on the hardest landing, metres. The model has room for 0.14.")]
     [SerializeField, Range(0f, 0.14f)] private float _maxCompression = 0.13f;
@@ -65,6 +78,8 @@ public class PogoConfig : ScriptableObject
     public float MaxTiltAngle => _maxTiltAngle;
     public float TiltSmoothTime => _tiltSmoothTime;
     public float TurnSpeed => _turnSpeed;
+    public float AirAcceleration => _airAcceleration;
+    public float MaxAirSpeed => _maxAirSpeed;
     public float MaxCompression => _maxCompression;
     public float ContactDuration => _contactDuration;
     public float Gravity => _gravity;
@@ -75,6 +90,9 @@ public class PogoConfig : ScriptableObject
     public float MinBounceSpeed => SpeedForHeight(_minBounceHeight);
     public float MaxBounceSpeed => SpeedForHeight(_maxBounceHeight);
     public float MaxForceSpeed => SpeedForHeight(_maxForceHeight);
+
+    /// <summary>Coming down faster than this loses the game.</summary>
+    public float DeadlyFallSpeed => SpeedForHeight(_deadlyFallHeight);
 
     /// <summary>The speed the stick jumps off with after it landed at <paramref name="landingSpeed"/>.</summary>
     public float GetBounceSpeed(float landingSpeed, bool force)

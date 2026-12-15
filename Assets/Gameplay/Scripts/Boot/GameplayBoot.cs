@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using Zenject;
 
 /// <summary>
 /// Starts the gameplay scene.
@@ -7,6 +8,8 @@ using UnityEngine;
 [DefaultExecutionOrder(-50)]
 public class GameplayBoot : MonoBehaviour
 {
+    [Inject] private GameStateMachine _states;
+
     private void Start()
     {
         Initialize();
@@ -19,5 +22,6 @@ public class GameplayBoot : MonoBehaviour
 
     async UniTask RunBoot()
     {
+        _states.Enter<GameplayState>();
     }
 }

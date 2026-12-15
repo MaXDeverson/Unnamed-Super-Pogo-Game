@@ -20,6 +20,9 @@ MonoBehaviour:
   _bounciness: 0.85
   _forceMultiplier: 1.5
   _maxForceHeight: 6
+  _deadlyFallHeight: 30
+  _airAcceleration: 4
+  _maxAirSpeed: 3
   _maxCompression: 0.13
   _contactDuration: 0.18
   _gravity: 18

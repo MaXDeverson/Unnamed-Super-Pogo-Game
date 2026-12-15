@@ -3,6 +3,7 @@ using UnityEngine;
 /// <summary>
 /// Flies behind the character and turns after it, smoothly. The jumps are softened, so the picture does not bob along.
 /// With a wall behind the character the camera rises over it instead of bumping into the character's back.
+/// A swipe turns the camera around the character; some time after it the camera comes back behind.
 /// </summary>
 [DefaultExecutionOrder(100)]
 public class PogoCamera : MonoBehaviour
@@ -32,6 +33,22 @@ public class PogoCamera : MonoBehaviour
     [Tooltip("However fast the character flies up or falls, the camera is never further behind than this, metres.")]
     [SerializeField, Min(0f)] private float _maxHeightLag = 1.6f;
 
+    [Header("Swipe")]
+    [Tooltip("Where the swipes that turn the camera are made. Empty: the camera only follows the character.")]
+    [SerializeField] private SwipeArea _swipeArea;
+
+    [Tooltip("How far a swipe across the whole width of the screen turns the camera, degrees.")]
+    [SerializeField] private float _swipeAngle = 180f;
+
+    [Tooltip("Whether the camera comes back behind the character after a swipe.")]
+    [SerializeField] private bool _returnsAfterSwipe = true;
+
+    [Tooltip("How long after the finger is lifted the camera starts to come back, seconds.")]
+    [SerializeField, Min(0f)] private float _swipeReturnDelay = 1f;
+
+    [Tooltip("How long the camera takes to come back, seconds.")]
+    [SerializeField, Min(0f)] private float _swipeReturnTime = 0.5f;
+
     [Header("Obstacles")]
     [SerializeField] private LayerMask _obstacleMask = ~0;
     [SerializeField, Min(0.01f)] private float _radius = 0.25f;
@@ -60,6 +77,9 @@ public class PogoCamera : MonoBehaviour
     private float _heightVelocity;
     private float _yaw;
     private float _yawVelocity;
+    private float _swipeYaw;
+    private float _swipeYawVelocity;
+    private float _swipeIdleTime;
     private float _currentPitch;
     private float _pitchVelocity;
     private float _currentDistance;
@@ -76,6 +96,7 @@ public class PogoCamera : MonoBehaviour
     private void LateUpdate()
     {
         FollowTarget();
+        FollowSwipe();
 
         FindView(out float pitch, out float distance);
         _currentPitch = Mathf.SmoothDamp(_currentPitch, pitch, ref _pitchVelocity,
@@ -87,6 +108,9 @@ public class PogoCamera : MonoBehaviour
     }
 
     private Vector3 Focus => _pivot + Vector3.up * _lookHeight;
+
+    /// <summary>Where the camera looks: after the character, turned aside by the swipes.</summary>
+    private float Yaw => _yaw + _swipeYaw;
 
     private void FollowTarget()
     {
@@ -101,9 +125,28 @@ public class PogoCamera : MonoBehaviour
         _yaw = Mathf.SmoothDampAngle(_yaw, _target.Heading, ref _yawVelocity, _turnTime);
     }
 
+    private void FollowSwipe()
+    {
+        if (_swipeArea == null)
+            return;
+
+        _swipeYaw = Mathf.DeltaAngle(0f, _swipeYaw + _swipeArea.TakeDelta().x * _swipeAngle);
+
+        if (_swipeArea.IsHeld)
+        {
+            _swipeIdleTime = 0f;
+            _swipeYawVelocity = 0f;
+            return;
+        }
+
+        _swipeIdleTime += Time.deltaTime;
+        if (_returnsAfterSwipe && _swipeIdleTime >= _swipeReturnDelay)
+            _swipeYaw = Mathf.SmoothDampAngle(_swipeYaw, 0f, ref _swipeYawVelocity, _swipeReturnTime);
+    }
+
     private void Place()
     {
-        Quaternion rotation = Quaternion.Euler(_currentPitch, _yaw, 0f);
+        Quaternion rotation = Quaternion.Euler(_currentPitch, Yaw, 0f);
         transform.SetPositionAndRotation(Focus + rotation * Vector3.back * _currentDistance, rotation);
     }
 
@@ -116,7 +159,7 @@ public class PogoCamera : MonoBehaviour
         Vector3 focus = Focus;
         for (float candidate = _pitch; candidate <= Mathf.Max(_pitch, _maxPitch); candidate += PitchStep)
         {
-            float free = GetFreeDistance(focus + Quaternion.Euler(candidate, _yaw, 0f) * Vector3.back * _distance);
+            float free = GetFreeDistance(focus + Quaternion.Euler(candidate, Yaw, 0f) * Vector3.back * _distance);
             if (free <= distance)
                 continue;
 

@@ -7,10 +7,10 @@ using UnityEngine;
 /// skeleton only rides it (<see cref="PogoRider"/>).
 /// </summary>
 /// <remarks>
-/// The root of the object is the tip of the stick with the spring at rest. In the air the body flies on its own; when
-/// the tip meets the ground it is pinned there for <see cref="PogoConfig.ContactDuration"/> while the body sinks into
-/// the spring and comes back, and then the stick jumps off along its own axis. So the lean at the moment of the jump is
-/// what aims it, and it can still be changed while the spring is pressed.
+/// The root of the object is the tip of the stick with the spring at rest. In the air the body flies on its own and the
+/// lean only nudges it; when the tip meets the ground it is pinned there for <see cref="PogoConfig.ContactDuration"/>
+/// while the body sinks into the spring and comes back, and then the stick jumps off along its own axis. So the lean at
+/// the moment of the jump is what aims it, and it can still be changed while the spring is pressed.
 /// The rotation is driven through the angular velocity rather than set: this way the rigidbody interpolates it.
 /// </remarks>
 [DisallowMultipleComponent]
@@ -31,6 +31,10 @@ public class PogoController : MonoBehaviour
     // The drawn body lags behind the physics by up to a step, so the spring is drawn a little longer than it is pressed.
     private const float ContactAfterglow = 0.06f;
 
+    // How the stick drops after a crash: a short hop, m/s, and a push to the side, radians per second.
+    private const float CrashHopSpeed = 2f;
+    private const float CrashSpin = 2f;
+
     [SerializeField, Required, InlineEditor] private PogoConfig _config;
     [SerializeField, Required] private PogoInput _input;
 
@@ -49,7 +53,10 @@ public class PogoController : MonoBehaviour
     private Vector3 _keptVelocity;
     private float _stuckTime;
 
-    /// <summary>The tip has met the ground, with the speed it came down at.</summary>
+    /// <summary>
+    /// The tip has met the ground, with the speed it came down at: straight down, whatever the slope of the ground and
+    /// the speed along it.
+    /// </summary>
     public event Action<float> Landed;
 
     /// <summary>The stick has jumped off, with the speed along its axis.</summary>
@@ -137,11 +144,23 @@ public class PogoController : MonoBehaviour
             return;
         }
 
-        Vector3 velocity = _body.linearVelocity + Vector3.down * (_config.Gravity * deltaTime);
+        Vector3 velocity = Steer(_body.linearVelocity, deltaTime) + Vector3.down * (_config.Gravity * deltaTime);
         if (TryFindGround(rotation, velocity, deltaTime, out Vector3 point, out Vector3 normal))
             Land(point, normal, velocity);
         else
             _body.linearVelocity = velocity;
+    }
+
+    /// <summary>Nudges the flight towards the lean. A jump faster than the limit can be turned or slowed, not sped up.</summary>
+    private Vector3 Steer(Vector3 velocity, float deltaTime)
+    {
+        Vector3 push = Quaternion.Euler(0f, Heading, 0f) * new Vector3(_lean.x, 0f, _lean.y);
+        Vector3 along = new Vector3(velocity.x, 0f, velocity.z);
+
+        float limit = Mathf.Max(along.magnitude, _config.MaxAirSpeed);
+        along = Vector3.ClampMagnitude(along + push * (_config.AirAcceleration * deltaTime), limit);
+
+        return new Vector3(along.x, velocity.y, along.z);
     }
 
     private void Land(Vector3 point, Vector3 normal, Vector3 velocity)
@@ -155,7 +174,27 @@ public class PogoController : MonoBehaviour
         // A light landing presses the spring half way, the hardest one all the way.
         _contactDepth = _config.MaxCompression * Mathf.Lerp(0.5f, 1f, _landingSpeed / _config.MaxBounceSpeed);
 
-        Landed?.Invoke(_landingSpeed);
+        Landed?.Invoke(-velocity.y);
+    }
+
+    /// <summary>
+    /// Ends the ride where the tip has just landed: the stick stops jumping and drops on its side like any other thing.
+    /// </summary>
+    public void Crash()
+    {
+        // The landing is found a step ahead: the stick is still above the ground by the way of that step.
+        if (_isGrounded)
+            transform.position = _contactPoint;
+
+        _isGrounded = false;
+        _lean = Vector2.zero;
+        enabled = false;
+
+        _body.useGravity = true;
+        _body.ResetCenterOfMass();
+        _body.ResetInertiaTensor();
+        _body.linearVelocity = Vector3.up * CrashHopSpeed;
+        _body.angularVelocity = transform.forward * (UnityEngine.Random.value < 0.5f ? -CrashSpin : CrashSpin);
     }
 
     private void PressSpring(Quaternion rotation, float deltaTime)

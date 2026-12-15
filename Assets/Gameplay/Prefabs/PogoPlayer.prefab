@@ -240,6 +240,7 @@ GameObject:
   - component: {fileID: 5187311141562002869}
   - component: {fileID: 8998588983023646992}
   - component: {fileID: 5454730560882426701}
+  - component: {fileID: 6710525461509429022}
   m_Layer: 0
   m_Name: PogoPlayer
   m_TagString: Untagged
@@ -389,6 +390,27 @@ MonoBehaviour:
   _spineLean: 10
   _headUpright: 0.6
   _headTurn: 28
+--- !u!114 &6710525461509429022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7025594496781562613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe531d1d14d2f85428eb60f26a31e7a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SkeletonScatter
+  _skeleton: {fileID: 8338515868260291050}
+  _rider: {fileID: 5454730560882426701}
+  _riderCollider: {fileID: 8027196686816188027}
+  _sideSpeed: 2.5
+  _upSpeed: 3
+  _spinSpeed: 500
+  _boneMass: 0.5
+  _boneMaterial: {fileID: 0}
+  _boneLayer: 2
 --- !u!1 &8245938244867567735
 GameObject:
   m_ObjectHideFlags: 0
@@ -1366,6 +1388,11 @@ MonoBehaviour:
   Iterations: 10
   Delta: 0.001
   SnapBackStrength: 1
+--- !u!1 &8338515868260291050 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8210207690257594047, guid: 4921fcd859a7b0c45848c5f54d6077ad, type: 3}
+  m_PrefabInstance: {fileID: 164619317728978773}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8715464374844427088 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8843755518075579397, guid: 4921fcd859a7b0c45848c5f54d6077ad, type: 3}
