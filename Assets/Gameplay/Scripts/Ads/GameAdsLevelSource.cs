@@ -5,8 +5,8 @@ using Game.Ads;
 /// banner and the interstitials each come from a level of their own on.
 /// </summary>
 /// <remarks>
-/// The template has no levels, so the player stays at 1 and only the rewarded ads are shown. A game returns its own level
-/// here (the hero's, the last one opened).
+/// The game has no levels, so the player stays at 1 and every ad in the <c>AdsConfig</c> starts from level 1. A game with
+/// levels returns its own here (the hero's, the last one opened).
 /// </remarks>
 public class GameAdsLevelSource : IAdsLevelSource
 {

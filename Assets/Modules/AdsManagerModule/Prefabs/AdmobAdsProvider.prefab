@@ -44,13 +44,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38ea60ead1b36fd4285982756f5acbe7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Ads.AdmobImplementation::Game.Ads.AdmobImplementation.AdmobAdsProvider
-  _androidBannerUnitId: 
+  _androidBannerUnitId: ca-app-pub-9558178408201758/2026210023
   _iosBannerUnitId: 
-  _androidInterstitialUnitId: 
+  _androidInterstitialUnitId: ca-app-pub-9558178408201758/5438841420
   _iosInterstitialUnitId: 
-  _androidRewardedUnitId: 
+  _androidRewardedUnitId: ca-app-pub-9558178408201758/7987828190
   _iosRewardedUnitId: 
-  _androidLoadingAdUnitId: 
+  _androidLoadingAdUnitId: ca-app-pub-9558178408201758/9837251437
   _iosLoadingAdUnitId:
   _bannerPosition: 1
   _testAdsInDevelopmentBuilds: 1

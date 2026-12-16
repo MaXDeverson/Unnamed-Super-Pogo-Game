@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89c61dd032fb9674b812dfc55e1e3469, type: 3}
   m_Name: AdsConfig
   m_EditorClassIdentifier: Game.Ads::Game.Ads.AdsConfig
-  _bannerFromLevel: 3
+  _bannerFromLevel: 1
   _bannerDelay: 60
   _bannerWithoutDelayFromLevel: 5
-  _interstitialFromLevel: 2
-  _interstitialCooldown: 85
-  _loadingAdFromLevel: 4
+  _interstitialFromLevel: 1
+  _interstitialCooldown: 45
+  _loadingAdFromLevel: 1
   _loadingAdMaxWait: 5
   _rewardedRestartsInterstitialCooldown: 1
   _pauseGame: 0
