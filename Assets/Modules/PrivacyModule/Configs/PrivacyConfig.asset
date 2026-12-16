@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df65394635ca00242b9d8598d1df41f1, type: 3}
   m_Name: PrivacyConfig
   m_EditorClassIdentifier: Game.Privacy::Game.Privacy.PrivacyConfig
-  _privacyPolicyUrl: 
+  _privacyPolicyUrl: https://neonwhitepink.github.io/Pogo_Game_Privacy_Policy/
   _contactEmail: 
   _gatherTimeout: 10
   _tagForUnderAgeOfConsent: 0
