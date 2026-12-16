@@ -1,2 +1,15 @@
 <!-- Generated before every build by Game.Obfuscation (UnityCallbackRules), do not edit. Methods that scenes, prefabs and animations call by name, so Obfuz keeps their names. -->
-<obfuz />
+<obfuz>
+  <assembly name="Assembly-CSharp">
+    <type name="JoystickSetterExample">
+      <!-- Example Scene.unity -->
+      <method name="AxisChanged" obName="0" />
+      <!-- Example Scene.unity -->
+      <method name="ModeChanged" obName="0" />
+      <!-- Example Scene.unity -->
+      <method name="SnapX" obName="0" />
+      <!-- Example Scene.unity -->
+      <method name="SnapY" obName="0" />
+    </type>
+  </assembly>
+</obfuz>

@@ -104,6 +104,15 @@ public class PogoController : MonoBehaviour
         Heading = transform.eulerAngles.y;
     }
 
+    /// <summary>
+    /// Turns the character around the vertical, degrees to the right. The joystick and the lean turn along: forward is
+    /// always where the character faces.
+    /// </summary>
+    public void Turn(float angle)
+    {
+        Heading = Mathf.Repeat(Heading + angle, 360f);
+    }
+
     private void FixedUpdate()
     {
         float deltaTime = Time.fixedDeltaTime;
@@ -120,7 +129,7 @@ public class PogoController : MonoBehaviour
     private Quaternion UpdateRotation(float deltaTime)
     {
         _lean = Vector2.SmoothDamp(_lean, _input.Lean, ref _leanVelocity, _config.TiltSmoothTime, float.PositiveInfinity, deltaTime);
-        Heading = Mathf.Repeat(Heading + _lean.x * _config.TurnSpeed * deltaTime, 360f);
+        Turn(_lean.x * _config.TurnSpeed * deltaTime);
 
         // Leaning forward is a turn around the right axis, leaning right a turn back around the forward one.
         Quaternion lean = Quaternion.AngleAxis(_lean.magnitude * _config.MaxTiltAngle, new Vector3(_lean.y, 0f, -_lean.x));

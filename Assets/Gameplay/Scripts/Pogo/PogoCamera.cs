@@ -3,7 +3,8 @@ using UnityEngine;
 /// <summary>
 /// Flies behind the character and turns after it, smoothly. The jumps are softened, so the picture does not bob along.
 /// With a wall behind the character the camera rises over it instead of bumping into the character's back.
-/// A swipe turns the camera around the character; some time after it the camera comes back behind.
+/// A swipe sideways turns the character and the camera behind it together, so forward is always away from the camera. A
+/// swipe up or down tilts the camera alone; some time after it the camera comes back to its usual pitch.
 /// </summary>
 [DefaultExecutionOrder(100)]
 public class PogoCamera : MonoBehaviour
@@ -34,13 +35,22 @@ public class PogoCamera : MonoBehaviour
     [SerializeField, Min(0f)] private float _maxHeightLag = 1.6f;
 
     [Header("Swipe")]
-    [Tooltip("Where the swipes that turn the camera are made. Empty: the camera only follows the character.")]
+    [Tooltip("Where the swipes that turn the character and tilt the camera are made. Empty: the camera only follows the character.")]
     [SerializeField] private SwipeArea _swipeArea;
 
-    [Tooltip("How far a swipe across the whole width of the screen turns the camera, degrees.")]
+    [Tooltip("How far a swipe across the whole width of the screen turns the character with the camera, degrees.")]
     [SerializeField] private float _swipeAngle = 180f;
 
-    [Tooltip("Whether the camera comes back behind the character after a swipe.")]
+    [Tooltip("How far a swipe as long as the width of the screen tilts the camera up or down, degrees. Negative: inverted.")]
+    [SerializeField] private float _swipePitchAngle = 90f;
+
+    [Tooltip("The lowest a swipe may tilt the camera, degrees. Below zero it looks up at the character.")]
+    [SerializeField, Range(-60f, 80f)] private float _minSwipePitch = -10f;
+
+    [Tooltip("The steepest a swipe may make the camera look down, degrees.")]
+    [SerializeField, Range(-20f, 85f)] private float _maxSwipePitch = 70f;
+
+    [Tooltip("Whether the camera comes back to its usual pitch after a swipe.")]
     [SerializeField] private bool _returnsAfterSwipe = true;
 
     [Tooltip("How long after the finger is lifted the camera starts to come back, seconds.")]
@@ -77,11 +87,11 @@ public class PogoCamera : MonoBehaviour
     private float _heightVelocity;
     private float _yaw;
     private float _yawVelocity;
-    private float _swipeYaw;
-    private float _swipeYawVelocity;
+    private float _swipePitch;
+    private float _swipePitchVelocity;
     private float _swipeIdleTime;
-    private float _currentPitch;
-    private float _pitchVelocity;
+    private float _avoidPitch;
+    private float _avoidPitchVelocity;
     private float _currentDistance;
     private float _distanceVelocity;
 
@@ -89,7 +99,8 @@ public class PogoCamera : MonoBehaviour
     {
         _pivot = _target.transform.position;
         _yaw = _target.Heading;
-        FindView(out _currentPitch, out _currentDistance);
+        FindView(out float pitch, out _currentDistance);
+        _avoidPitch = pitch - Pitch;
         Place();
     }
 
@@ -99,8 +110,9 @@ public class PogoCamera : MonoBehaviour
         FollowSwipe();
 
         FindView(out float pitch, out float distance);
-        _currentPitch = Mathf.SmoothDamp(_currentPitch, pitch, ref _pitchVelocity,
-            pitch > _currentPitch ? _avoidTime : _returnTime);
+        float avoidPitch = pitch - Pitch;
+        _avoidPitch = Mathf.SmoothDamp(_avoidPitch, avoidPitch, ref _avoidPitchVelocity,
+            avoidPitch > _avoidPitch ? _avoidTime : _returnTime);
         _currentDistance = Mathf.SmoothDamp(_currentDistance, distance, ref _distanceVelocity,
             distance < _currentDistance ? _avoidTime : _returnTime);
 
@@ -109,8 +121,8 @@ public class PogoCamera : MonoBehaviour
 
     private Vector3 Focus => _pivot + Vector3.up * _lookHeight;
 
-    /// <summary>Where the camera looks: after the character, turned aside by the swipes.</summary>
-    private float Yaw => _yaw + _swipeYaw;
+    /// <summary>How far the camera looks down, tilted by the swipes. The obstacles may raise it further.</summary>
+    private float Pitch => _pitch + _swipePitch;
 
     private void FollowTarget()
     {
@@ -130,36 +142,60 @@ public class PogoCamera : MonoBehaviour
         if (_swipeArea == null)
             return;
 
-        _swipeYaw = Mathf.DeltaAngle(0f, _swipeYaw + _swipeArea.TakeDelta().x * _swipeAngle);
+        Vector2 delta = _swipeArea.TakeDelta();
+
+        // The camera turns along at once instead of catching up with the character.
+        float turn = delta.x * _swipeAngle;
+        _target.Turn(turn);
+        _yaw += turn;
+
+        // Like sideways, the camera looks where the finger goes: up with a swipe up. The usual pitch is always in the limits.
+        if (delta.y != 0f)
+        {
+            float pitch = Mathf.Clamp(Pitch - delta.y * _swipePitchAngle,
+                Mathf.Min(_minSwipePitch, _pitch), Mathf.Max(_maxSwipePitch, _pitch));
+            SetSwipePitch(pitch - _pitch);
+        }
 
         if (_swipeArea.IsHeld)
         {
             _swipeIdleTime = 0f;
-            _swipeYawVelocity = 0f;
+            _swipePitchVelocity = 0f;
             return;
         }
 
         _swipeIdleTime += Time.deltaTime;
         if (_returnsAfterSwipe && _swipeIdleTime >= _swipeReturnDelay)
-            _swipeYaw = Mathf.SmoothDampAngle(_swipeYaw, 0f, ref _swipeYawVelocity, _swipeReturnTime);
+            SetSwipePitch(Mathf.SmoothDamp(_swipePitch, 0f, ref _swipePitchVelocity, _swipeReturnTime));
+    }
+
+    /// <summary>A camera already raised over an obstacle is not raised twice: the swipe uses up that raise first.</summary>
+    private void SetSwipePitch(float swipePitch)
+    {
+        float raise = swipePitch - _swipePitch;
+        if (raise > 0f)
+            _avoidPitch = Mathf.Max(0f, _avoidPitch - raise);
+
+        _swipePitch = swipePitch;
     }
 
     private void Place()
     {
-        Quaternion rotation = Quaternion.Euler(_currentPitch, Yaw, 0f);
+        Quaternion rotation = Quaternion.Euler(Pitch + _avoidPitch, _yaw, 0f);
         transform.SetPositionAndRotation(Focus + rotation * Vector3.back * _currentDistance, rotation);
     }
 
     /// <summary>The flattest angle the character is seen from at the full distance, or the one with the most room.</summary>
     private void FindView(out float pitch, out float distance)
     {
-        pitch = _pitch;
+        float flattest = Pitch;
+        pitch = flattest;
         distance = 0f;
 
         Vector3 focus = Focus;
-        for (float candidate = _pitch; candidate <= Mathf.Max(_pitch, _maxPitch); candidate += PitchStep)
+        for (float candidate = flattest; candidate <= Mathf.Max(flattest, _maxPitch); candidate += PitchStep)
         {
-            float free = GetFreeDistance(focus + Quaternion.Euler(candidate, Yaw, 0f) * Vector3.back * _distance);
+            float free = GetFreeDistance(focus + Quaternion.Euler(candidate, _yaw, 0f) * Vector3.back * _distance);
             if (free <= distance)
                 continue;
 
