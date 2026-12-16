@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Settings
   m_EditorClassIdentifier: GameAnalyticsSDK::GameAnalyticsSDK.Setup.Settings
   gameKey:
-  - 
+  - 7c5d93ef09ff3aa7cd84aa5fc9f5cfcc
   - 
   secretKey:
-  - 
+  - c4686bdf3eae7c10a9c7456f38e47339bfc1c576
   - 
   Build:
   - 0.1
@@ -36,9 +36,9 @@ MonoBehaviour:
   SelectedGame: 0100000000000000
   NewVersion: 
   Changes: 
-  StudioName: 
-  GameName: 
-  EmailGA: 
+  StudioName: neonwhitepink
+  GameName: MainTemplate
+  EmailGA: max791194091@gmail.com
   InfoLogEditor: 0
   InfoLogBuild: 0
   VerboseLogBuild: 0
