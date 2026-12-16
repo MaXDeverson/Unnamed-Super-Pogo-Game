@@ -413,13 +413,32 @@ namespace Game.Ads.AdmobImplementation
             int width = MobileAds.Utils.GetDeviceSafeWidth();
             AdSize size = AdSize.GetCurrentOrientationAnchoredAdaptiveBannerAdSizeWithWidth(width);
 
-            _bannerView = new BannerView(_bannerUnitId, size, _bannerPosition);
+            _bannerView = new BannerView(_bannerUnitId, size, SdkPosition(_bannerPosition));
             _bannerView.OnBannerAdLoaded += () => OnMainThread(OnBannerLoaded);
             _bannerView.OnBannerAdLoadFailed += error => OnMainThread(() => OnBannerLoadFailed(error));
 
             // Both come for the first ad and for every refresh, before any of them is shown.
             _bannerView.OnAdPaid += value => OnMainThread(() => RaisePaid(AdType.Banner, value));
             _bannerView.OnAdImpressionRecorded += () => OnMainThread(RaiseBannerImpression);
+        }
+
+        /// <summary>
+        /// The position to ask the SDK for. On Android it centres the banner on the whole screen and then moves it by
+        /// the display cutout as well, which pushes a banner as wide as the safe area off the far edge. Such a banner is
+        /// centred when it starts at the edge of the safe area, so there the left corner stands in for the centre.
+        /// </summary>
+        private static AdPosition SdkPosition(AdPosition position)
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            switch (position)
+            {
+                case AdPosition.Top:
+                    return AdPosition.TopLeft;
+                case AdPosition.Bottom:
+                    return AdPosition.BottomLeft;
+            }
+#endif
+            return position;
         }
 
         /// <summary>Passes the paid event of an ad of this type on to the manager.</summary>
