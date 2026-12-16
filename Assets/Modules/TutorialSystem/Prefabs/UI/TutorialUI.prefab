@@ -50,7 +50,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SafeAreaFitter
   _deviceSafeArea: 1
-  _avoidBanner: 0
+  _avoidBanner: 1
   _bannerGap: 10
 --- !u!1 &1364938563577522704
 GameObject:
