@@ -52,7 +52,11 @@ public class GameBoot : MonoBehaviour
         _launchAnalytics.ReportLaunch();
 
         // After the consent: the ad network starts only once the player's privacy choices allow it.
-        await ShowLoadingAd();
+        // Never on the first launch: a new player gets to the game before any loading ad.
+        if (!_launchAnalytics.IsFirstLaunch)
+        {
+            await ShowLoadingAd();
+        }
 
         _sceneLoader.LoadScene(SceneLoader.SceneType.GameplayScene);
     }

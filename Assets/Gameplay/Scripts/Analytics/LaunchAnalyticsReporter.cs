@@ -34,10 +34,16 @@ public sealed class LaunchAnalyticsReporter
         _storage = storage;
     }
 
+    /// <summary>
+    /// Whether this is the first launch since the game was installed. Known once <see cref="ReportLaunch"/> has run.
+    /// </summary>
+    public bool IsFirstLaunch { get; private set; }
+
     public void ReportLaunch()
     {
         int launch = _storage.GetInt(LaunchesKey) + 1;
         _storage.SetInt(LaunchesKey, launch);
+        IsFirstLaunch = launch == 1;
 
         _analytics.Track(DescribeLaunch(AnalyticsEvent.Design(GameLaunch, "Game", "Launch"), launch));
         _analytics.Track(DescribeLaunch(
