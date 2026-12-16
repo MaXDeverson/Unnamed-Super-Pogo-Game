@@ -12,7 +12,7 @@ using System;
 public static class SaveEncryptionSecret
 {
     // 32 random bytes, base64. Written by Tools → Saves → Create Encryption Secret.
-    private const string Value = "";
+    private const string Value = "xrdbUijEdXTLP/MoLv/H3LNtLlorafOUSKnOfD9BxkM=";
 
     /// <summary>False until the game has a secret of its own: its saves are plain JSON until then.</summary>
     public static bool IsSet => !string.IsNullOrEmpty(Value);
